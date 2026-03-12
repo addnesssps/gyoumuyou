@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>株式会社サンプル | 業務用ソリューション</title>
+  <meta name="description" content="株式会社サンプルは、業務用ソリューションを提供する企業です。お客様のビジネスを支援します。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">株式会社サンプル</a>
+      <button class="menu-toggle" aria-label="メニューを開く">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="#about">会社概要</a></li>
+          <li><a href="#services">サービス</a></li>
+          <li><a href="#news">お知らせ</a></li>
+          <li><a href="#contact" class="btn btn-primary btn-sm">お問い合わせ</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ヒーロー -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-title">ビジネスを、もっと前へ。</h1>
+      <p class="hero-subtitle">業務の効率化と成長を支援する<br>パートナーとして。</p>
+      <a href="#contact" class="btn btn-primary btn-lg">お問い合わせ</a>
+    </div>
+  </section>
+
+  <!-- 会社概要 -->
+  <section id="about" class="section">
+    <div class="container">
+      <h2 class="section-title">会社概要</h2>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>私たちは、お客様のビジネス課題を解決するために、最適なソリューションを提供しています。長年培った経験と技術力で、業務の効率化と成長をサポートします。</p>
+          <table class="company-table">
+            <tr><th>会社名</th><td>株式会社サンプル</td></tr>
+            <tr><th>設立</th><td>2020年4月</td></tr>
+            <tr><th>所在地</th><td>東京都千代田区丸の内1-1-1</td></tr>
+            <tr><th>代表者</th><td>山田 太郎</td></tr>
+            <tr><th>事業内容</th><td>業務用ソリューションの企画・開発・販売</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- サービス -->
+  <section id="services" class="section section-gray">
+    <div class="container">
+      <h2 class="section-title">サービス</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">&#9881;</div>
+          <h3>業務効率化コンサルティング</h3>
+          <p>業務フローの分析から改善提案まで、お客様の課題に合わせた最適なソリューションをご提案します。</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">&#128187;</div>
+          <h3>システム開発</h3>
+          <p>Webアプリケーション、業務システムなど、お客様のニーズに合わせたオーダーメイドの開発を行います。</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">&#128200;</div>
+          <h3>データ分析・活用支援</h3>
+          <p>蓄積されたデータを分析し、ビジネスの意思決定に役立つインサイトを提供します。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- お知らせ -->
+  <section id="news" class="section">
+    <div class="container">
+      <h2 class="section-title">お知らせ</h2>
+      <ul class="news-list">
+        <li class="news-item">
+          <time class="news-date">2026.03.01</time>
+          <span class="news-tag">お知らせ</span>
+          <a href="#">ホームページをリニューアルしました。</a>
+        </li>
+        <li class="news-item">
+          <time class="news-date">2026.02.15</time>
+          <span class="news-tag">サービス</span>
+          <a href="#">新サービス「データ分析・活用支援」を開始しました。</a>
+        </li>
+        <li class="news-item">
+          <time class="news-date">2026.01.10</time>
+          <span class="news-tag">お知らせ</span>
+          <a href="#">年末年始休業のお知らせ</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- お問い合わせ -->
+  <section id="contact" class="section section-dark">
+    <div class="container">
+      <h2 class="section-title section-title-light">お問い合わせ</h2>
+      <p class="contact-text">サービスに関するご質問・ご相談はお気軽にお問い合わせください。</p>
+      <form class="contact-form" action="#" method="post">
+        <div class="form-group">
+          <label for="name">お名前 <span class="required">*</span></label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">メールアドレス <span class="required">*</span></label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="company">会社名</label>
+          <input type="text" id="company" name="company">
+        </div>
+        <div class="form-group">
+          <label for="message">お問い合わせ内容 <span class="required">*</span></label>
+          <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">送信する</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-info">
+          <p class="footer-logo">株式会社サンプル</p>
+          <p>〒100-0005<br>東京都千代田区丸の内1-1-1</p>
+          <p>TEL: 03-1234-5678</p>
+        </div>
+        <nav class="footer-nav">
+          <a href="#about">会社概要</a>
+          <a href="#services">サービス</a>
+          <a href="#news">お知らせ</a>
+          <a href="#contact">お問い合わせ</a>
+        </nav>
+      </div>
+      <p class="copyright">&copy; 2026 株式会社サンプル All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

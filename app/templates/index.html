@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飲食店経営管理ツール</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <h1>Restaurant Ops</h1>
+        <small>飲食店経営管理</small>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="#" data-page="dashboard" class="active">
+            <span class="icon">&#9776;</span> ダッシュボード
+        </a>
+        <a href="#" data-page="sales">
+            <span class="icon">&#128176;</span> 売上管理
+        </a>
+        <a href="#" data-page="menu">
+            <span class="icon">&#127860;</span> メニュー管理
+        </a>
+        <a href="#" data-page="inventory">
+            <span class="icon">&#128230;</span> 在庫管理
+        </a>
+        <a href="#" data-page="staff">
+            <span class="icon">&#128101;</span> スタッフ管理
+        </a>
+        <a href="#" data-page="shifts">
+            <span class="icon">&#128197;</span> シフト管理
+        </a>
+    </nav>
+</aside>
+
+<main class="main-content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="page-dashboard" class="page active">
+        <div class="page-header">
+            <h2>ダッシュボード</h2>
+            <p>店舗の経営状況を一目で確認</p>
+        </div>
+
+        <div id="dashboard-alerts"></div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="label">本日の売上</div>
+                <div class="value" id="kpi-today-revenue">-</div>
+                <div class="sub">客数: <span id="kpi-today-customers">-</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">客単価</div>
+                <div class="value" id="kpi-today-avg">-</div>
+                <div class="sub">原価率: <span id="kpi-today-cost">-</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">今月の売上</div>
+                <div class="value" id="kpi-month-revenue">-</div>
+                <div class="sub" id="kpi-month-growth">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">今月の原価率 / 人件費率</div>
+                <div class="value"><span id="kpi-month-cost">-</span> / <span id="kpi-month-labor">-</span></div>
+                <div class="sub">目標: 30% / 25%</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><h3>売上推移（直近14日間）</h3></div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3>本日のシフト</h3></div>
+                <div class="card-body" id="today-shifts">
+                    <div class="empty-state"><p>読み込み中...</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SALES ===== -->
+    <div id="page-sales" class="page">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h2>売上管理</h2>
+                <p>日次売上の入力・管理</p>
+            </div>
+            <button class="btn btn-primary" onclick="App.openSalesModal()">+ 売上を登録</button>
+        </div>
+
+        <div class="card">
+            <div class="card-body" style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>日付</th>
+                            <th class="text-right">売上</th>
+                            <th class="text-right">客数</th>
+                            <th class="text-right">客単価</th>
+                            <th class="text-right">原価率</th>
+                            <th>天候</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-tbody">
+                        <tr><td colspan="7" class="text-center">読み込み中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MENU ===== -->
+    <div id="page-menu" class="page">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h2>メニュー管理</h2>
+                <p>メニューの登録・原価率管理</p>
+            </div>
+            <button class="btn btn-primary" onclick="App.openMenuModal()">+ メニュー登録</button>
+        </div>
+
+        <div class="card">
+            <div class="card-body" style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>メニュー名</th>
+                            <th>カテゴリ</th>
+                            <th class="text-right">売価</th>
+                            <th class="text-right">原価</th>
+                            <th class="text-right">原価率</th>
+                            <th>状態</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menu-tbody">
+                        <tr><td colspan="6" class="text-center">読み込み中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== INVENTORY ===== -->
+    <div id="page-inventory" class="page">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h2>在庫管理</h2>
+                <p>食材・資材の在庫管理・発注アラート</p>
+            </div>
+            <button class="btn btn-primary" onclick="App.openInventoryModal()">+ 在庫品目を登録</button>
+        </div>
+
+        <div class="card">
+            <div class="card-body" style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>品名</th>
+                            <th>カテゴリ</th>
+                            <th class="text-right">現在庫</th>
+                            <th class="text-right">最低在庫</th>
+                            <th>ステータス</th>
+                            <th class="text-right">単価</th>
+                            <th>仕入先</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-tbody">
+                        <tr><td colspan="7" class="text-center">読み込み中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== STAFF ===== -->
+    <div id="page-staff" class="page">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h2>スタッフ管理</h2>
+                <p>スタッフの情報・時給管理</p>
+            </div>
+            <button class="btn btn-primary" onclick="App.openStaffModal()">+ スタッフ登録</button>
+        </div>
+
+        <div class="card">
+            <div class="card-body" style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>名前</th>
+                            <th>役割</th>
+                            <th class="text-right">時給</th>
+                            <th>状態</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staff-tbody">
+                        <tr><td colspan="4" class="text-center">読み込み中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SHIFTS ===== -->
+    <div id="page-shifts" class="page">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h2>シフト管理</h2>
+                <p>シフトスケジュール・人件費管理</p>
+            </div>
+            <button class="btn btn-primary" onclick="App.openShiftModal()">+ シフト登録</button>
+        </div>
+
+        <div class="card">
+            <div class="card-body" style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>日付</th>
+                            <th>名前</th>
+                            <th>役割</th>
+                            <th>時間帯</th>
+                            <th class="text-right">勤務時間</th>
+                            <th class="text-right">人件費</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="shifts-tbody">
+                        <tr><td colspan="7" class="text-center">読み込み中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Sales Modal -->
+<div id="sales-modal" class="modal-overlay" onclick="if(event.target===this)App.closeSalesModal()">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>売上データ登録</h3>
+            <button class="modal-close" onclick="App.closeSalesModal()">&times;</button>
+        </div>
+        <form id="sales-form" onsubmit="App.submitSales(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>日付</label>
+                    <input type="date" id="sales-date" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>売上高（円）</label>
+                        <input type="number" id="sales-revenue" placeholder="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>来客数</label>
+                        <input type="number" id="sales-customers" placeholder="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>原価（円）</label>
+                        <input type="number" id="sales-cost" placeholder="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>人件費（円）</label>
+                        <input type="number" id="sales-labor" placeholder="0" step="1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>その他経費（円）</label>
+                        <input type="number" id="sales-other-cost" placeholder="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>天候</label>
+                        <select id="sales-weather">
+                            <option value="">-</option>
+                            <option value="晴れ">晴れ</option>
+                            <option value="曇り">曇り</option>
+                            <option value="雨">雨</option>
+                            <option value="雪">雪</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>メモ</label>
+                    <textarea id="sales-memo" rows="2" placeholder="イベント・特記事項"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="App.closeSalesModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">登録</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Menu Modal -->
+<div id="menu-modal" class="modal-overlay" onclick="if(event.target===this)App.closeMenuModal()">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>メニュー登録</h3>
+            <button class="modal-close" onclick="App.closeMenuModal()">&times;</button>
+        </div>
+        <form id="menu-form" onsubmit="App.submitMenu(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>メニュー名</label>
+                    <input type="text" id="menu-name" required placeholder="例：チキンカレー">
+                </div>
+                <div class="form-group">
+                    <label>カテゴリ</label>
+                    <select id="menu-category">
+                        <option value="food">料理</option>
+                        <option value="drink">ドリンク</option>
+                        <option value="dessert">デザート</option>
+                        <option value="other">その他</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>売価（円）</label>
+                        <input type="number" id="menu-selling-price" required placeholder="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>原価（円）</label>
+                        <input type="number" id="menu-cost-price" placeholder="0" step="1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>説明</label>
+                    <textarea id="menu-description" rows="2" placeholder="メニューの説明"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="App.closeMenuModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">登録</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Inventory Modal -->
+<div id="inventory-modal" class="modal-overlay" onclick="if(event.target===this)App.closeInventoryModal()">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>在庫品目登録</h3>
+            <button class="modal-close" onclick="App.closeInventoryModal()">&times;</button>
+        </div>
+        <form id="inventory-form" onsubmit="App.submitInventory(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>品名</label>
+                    <input type="text" id="inv-name" required placeholder="例：鶏むね肉">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>カテゴリ</label>
+                        <select id="inv-category">
+                            <option value="meat">肉</option>
+                            <option value="fish">魚</option>
+                            <option value="vegetable">野菜</option>
+                            <option value="dairy">乳製品</option>
+                            <option value="grain">穀物</option>
+                            <option value="seasoning">調味料</option>
+                            <option value="beverage">飲料</option>
+                            <option value="other">その他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>単位</label>
+                        <input type="text" id="inv-unit" value="個" placeholder="kg, 個, 本 など">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>現在庫数</label>
+                        <input type="number" id="inv-current" placeholder="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>最低在庫数</label>
+                        <input type="number" id="inv-min" placeholder="0" step="0.1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>単価（円）</label>
+                        <input type="number" id="inv-cost" placeholder="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>仕入先</label>
+                        <input type="text" id="inv-supplier" placeholder="例：○○食品">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="App.closeInventoryModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">登録</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Staff Modal -->
+<div id="staff-modal" class="modal-overlay" onclick="if(event.target===this)App.closeStaffModal()">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>スタッフ登録</h3>
+            <button class="modal-close" onclick="App.closeStaffModal()">&times;</button>
+        </div>
+        <form id="staff-form" onsubmit="App.submitStaff(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>名前</label>
+                    <input type="text" id="staff-name" required placeholder="例：田中太郎">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>役割</label>
+                        <select id="staff-role">
+                            <option value="ホール">ホール</option>
+                            <option value="キッチン">キッチン</option>
+                            <option value="店長">店長</option>
+                            <option value="副店長">副店長</option>
+                            <option value="その他">その他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>時給（円）</label>
+                        <input type="number" id="staff-wage" placeholder="1100" step="1">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="App.closeStaffModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">登録</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Shift Modal -->
+<div id="shift-modal" class="modal-overlay" onclick="if(event.target===this)App.closeShiftModal()">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>シフト登録</h3>
+            <button class="modal-close" onclick="App.closeShiftModal()">&times;</button>
+        </div>
+        <form id="shift-form" onsubmit="App.submitShift(event)">
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>スタッフ</label>
+                        <select id="shift-staff-id" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>日付</label>
+                        <input type="date" id="shift-date" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>出勤時間</label>
+                        <input type="time" id="shift-start" required value="10:00">
+                    </div>
+                    <div class="form-group">
+                        <label>退勤時間</label>
+                        <input type="time" id="shift-end" required value="18:00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>休憩（分）</label>
+                        <input type="number" id="shift-break" value="60" step="15">
+                    </div>
+                    <div class="form-group">
+                        <label>メモ</label>
+                        <input type="text" id="shift-memo" placeholder="備考">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="App.closeShiftModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">登録</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
